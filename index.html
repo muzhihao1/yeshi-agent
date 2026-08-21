@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="耶氏体育公司知识助理 —— 一个在飞书里回答公司事实问题的只读检索 Agent。能力与边界展示页。">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎱</text></svg>">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style>
+<title>耶氏体育公司知识助理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap">
+
+<style>
+  /* ---- Light palette: slate bed, cloth teal, clay red, maple hairline ---- */
+  :root {
+    --ground:      #F1F3F1;
+    --surface:     #FFFFFF;
+    --surface-alt: #E8ECEA;
+    --ink:         #16211F;
+    --ink-soft:    #34443F;
+    --muted:       #5C6B68;
+    --faint:       #8B9995;
+    --line:        #D5DCD9;
+    --accent:      #1F5C5E;
+    --accent-deep: #14403F;
+    --accent-soft: #D8E5E2;
+    --critical:    #9E3B2E;
+    --critical-bg: #F3E1DD;
+    --rail:        #C8A671;
+    --shadow:      0 1px 2px rgba(22,33,31,.05), 0 8px 24px -12px rgba(22,33,31,.12);
+
+    --display: "Noto Serif SC", "Songti SC", Georgia, serif;
+    --body:    "Noto Sans SC", "PingFang SC", system-ui, -apple-system, sans-serif;
+    --mono:    "IBM Plex Mono", "SF Mono", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #101817;
+      --surface:     #17211F;
+      --surface-alt: #1D2826;
+      --ink:         #E8EDEA;
+      --ink-soft:    #C4D0CC;
+      --muted:       #9AAAA6;
+      --faint:       #728380;
+      --line:        #2A3634;
+      --accent:      #6FB3AE;
+      --accent-deep: #8FC9C4;
+      --accent-soft: #1E3634;
+      --critical:    #D98070;
+      --critical-bg: #2E1D1A;
+      --rail:        #A88A5E;
+      --shadow:      0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #101817;
+    --surface:     #17211F;
+    --surface-alt: #1D2826;
+    --ink:         #E8EDEA;
+    --ink-soft:    #C4D0CC;
+    --muted:       #9AAAA6;
+    --faint:       #728380;
+    --line:        #2A3634;
+    --accent:      #6FB3AE;
+    --accent-deep: #8FC9C4;
+    --accent-soft: #1E3634;
+    --critical:    #D98070;
+    --critical-bg: #2E1D1A;
+    --rail:        #A88A5E;
+    --shadow:      0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-weight: 400;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 74rem;
+    margin: 0 auto;
+    padding: 0 1.75rem;
+  }
+  .col {
+    max-width: 44rem;
+  }
+
+  /* ---------- shared type ---------- */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0 0 1.25rem;
+  }
+  .eyebrow::before {
+    content: "◆";
+    font-size: .55rem;
+    color: var(--rail);
+    letter-spacing: 0;
+  }
+
+  h2 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.4;
+    letter-spacing: .01em;
+    text-wrap: balance;
+    margin: 0 0 1rem;
+    color: var(--ink);
+  }
+  h3 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin: 0 0 .5rem;
+    color: var(--ink);
+  }
+  p { margin: 0 0 1.1rem; color: var(--ink-soft); }
+  p:last-child { margin-bottom: 0; }
+  strong { font-weight: 700; color: var(--ink); }
+
+  code, .kw {
+    font-family: var(--mono);
+    font-size: .82em;
+    font-weight: 500;
+  }
+  .kw {
+    letter-spacing: .06em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: .1em .45em;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .kw.no { color: var(--critical); background: var(--critical-bg); }
+
+  section { padding: 5rem 0; }
+  section + section { border-top: 1px solid var(--line); }
+  .band { background: var(--surface); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    padding: 5.5rem 0 4.5rem;
+    background:
+      linear-gradient(180deg, var(--accent-soft) 0%, transparent 62%),
+      var(--ground);
+  }
+  .hero-id {
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+  }
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 6vw, 3.6rem);
+    line-height: 1.22;
+    letter-spacing: .015em;
+    text-wrap: balance;
+    margin: 0 0 1.5rem;
+  }
+  .lede {
+    font-size: clamp(1.02rem, 1.7vw, 1.16rem);
+    line-height: 1.85;
+    color: var(--ink-soft);
+    max-width: 40rem;
+    margin: 0 0 2.25rem;
+  }
+
+  .stance {
+    border-left: 2px solid var(--rail);
+    padding: .15rem 0 .15rem 1.4rem;
+    margin: 0 0 3rem;
+    max-width: 38rem;
+  }
+  .stance p {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    line-height: 1.7;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .fact {
+    background: var(--surface);
+    padding: 1.1rem 1.25rem;
+  }
+  .fact dt {
+    font-family: var(--mono);
+    font-size: .66rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin: 0 0 .35rem;
+  }
+  .fact dd {
+    margin: 0;
+    font-size: .93rem;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* ---------- before / after ---------- */
+  .ba {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2.5rem 0 0;
+  }
+  .ba-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1.6rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .band .ba-card { background: var(--ground); }
+  .ba-tag {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin: 0 0 .9rem;
+  }
+  .ba-card.now .ba-tag { color: var(--accent); }
+  .steps { margin: 0; padding: 0; list-style: none; }
+  .steps li {
+    font-size: .92rem;
+    line-height: 1.6;
+    color: var(--muted);
+    padding: .32rem 0 .32rem 1.15rem;
+    position: relative;
+  }
+  .steps li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--faint);
+    font-size: .8rem;
+  }
+  .ba-card.now .steps li { color: var(--ink-soft); }
+  .ba-card.now .steps li::before { color: var(--accent); }
+  .metric {
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: .95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--faint);
+  }
+  .ba-card.now .metric { color: var(--accent); }
+
+  /* ---------- output shape ---------- */
+  .shape {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 2.25rem;
+  }
+  .seg {
+    background: var(--surface);
+    padding: 1.35rem 1.4rem;
+  }
+  .band .seg { background: var(--ground); }
+  .seg-n {
+    font-family: var(--mono);
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--rail);
+    margin: 0 0 .5rem;
+  }
+  .seg p {
+    font-size: .88rem;
+    line-height: 1.65;
+    color: var(--muted);
+    margin: .35rem 0 0;
+  }
+  .note {
+    margin-top: 1.5rem;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+
+  /* ---------- boundary split ---------- */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  .bset h3 {
+    display: flex;
+    align-items: baseline;
+    gap: .55rem;
+    padding-bottom: .75rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--accent);
+  }
+  .bset.deny h3 { border-bottom-color: var(--critical); }
+  .bset h3 span {
+    font-family: var(--mono);
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: .1em;
+    color: var(--faint);
+  }
+  .blist { margin: 0; padding: 0; list-style: none; }
+  .blist li {
+    font-size: .93rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    padding: .5rem 0 .5rem 1.3rem;
+    position: relative;
+  }
+  .blist li + li { border-top: 1px solid var(--line); }
+  .blist li::before {
+    content: "◆";
+    position: absolute;
+    left: 0;
+    top: .62rem;
+    font-size: .5rem;
+    color: var(--accent);
+  }
+  .deny .blist li::before { content: "✕"; font-size: .72rem; top: .5rem; color: var(--critical); }
+
+  /* ---------- gates ---------- */
+  .gates {
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: gate;
+    position: relative;
+  }
+  .gates::before {
+    content: "";
+    position: absolute;
+    left: .87rem;
+    top: .9rem;
+    bottom: .9rem;
+    width: 1px;
+    background: var(--line);
+  }
+  .gates li {
+    counter-increment: gate;
+    position: relative;
+    padding: .55rem 0 .55rem 3rem;
+    font-size: .95rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+  .gates li::before {
+    content: counter(gate);
+    position: absolute;
+    left: 0;
+    top: .62rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: .78rem;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+  }
+  .band .gates li::before { background: var(--ground); }
+
+  /* ---------- stack ---------- */
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.25rem;
+    margin-top: 2.25rem;
+  }
+  .tool {
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1.3rem 1.35rem;
+    background: var(--surface);
+  }
+  .band .tool { background: var(--ground); }
+  .tool h3 { font-family: var(--mono); font-size: .8rem; letter-spacing: .05em; margin-bottom: .45rem; }
+  .tool p { font-size: .88rem; line-height: 1.6; color: var(--muted); margin: 0; }
+
+  /* ---------- limits ---------- */
+  .limits { margin: 2.25rem 0 0; padding: 0; list-style: none; }
+  .limits li {
+    padding: 1.15rem 0;
+    border-top: 1px solid var(--line);
+    font-size: .95rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+  .limits li:last-child { border-bottom: 1px solid var(--line); }
+  .limits b {
+    display: block;
+    font-family: var(--body);
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: .2rem;
+  }
+
+  footer {
+    padding: 3rem 0 4rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .06em;
+    color: var(--faint);
+    line-height: 1.9;
+  }
+
+  @media (max-width: 46rem) {
+    section { padding: 3.5rem 0; }
+    .hero { padding: 3.5rem 0 3rem; }
+    .ba, .split { grid-template-columns: 1fr; gap: 1.25rem; }
+    .split { gap: 2.25rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+  a:focus-visible, li:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="hero-id">Hermes Agent ◆ 公司知识岗</p>
+    <h1>耶氏体育<br>公司知识助理</h1>
+    <p class="lede">
+      一个在飞书里回答公司事实问题的检索 Agent。把「我记得公司好像有这么个规定，但不知道在哪份文档里」，
+      变成一条带出处、带最后更新日期的可追溯答案。
+    </p>
+
+    <div class="stance">
+      <p>它最要紧的能力不是答得多，<br>而是<strong>查不到的时候，它说查不到</strong>。</p>
+    </div>
+
+    <dl class="facts">
+      <div class="fact"><dt>产品形态</dt><dd>飞书 Bot</dd></div>
+      <div class="fact"><dt>服务对象</dt><dd>单人授权私聊</dd></div>
+      <div class="fact"><dt>数据源</dt><dd>公司知识库 7 类 30+ 篇</dd></div>
+      <div class="fact"><dt>检索权限</dt><dd>只读</dd></div>
+      <div class="fact"><dt>触发方式</dt><dd>被动，无定时</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap col">
+    <p class="eyebrow">它替掉了什么</p>
+    <h2>原来查一件事，一半时间花在「该问谁」上</h2>
+    <p>
+      公司资料散在飞书里，搜出来一堆相似文档，翻完还是不确定哪份是现行版本。最后往往还是去问对应的负责人，然后等回复。
+      更亏的是，问到的答案不会回写——下次遇到同一个问题，整套动作重来一遍。
+    </p>
+
+    <div class="ba">
+      <div class="ba-card">
+        <p class="ba-tag">之前</p>
+        <ul class="steps">
+          <li>在飞书搜云文档</li>
+          <li>翻出一堆不相关的结果</li>
+          <li>逐份打开比对</li>
+          <li>仍不确定哪份是最新版</li>
+          <li>找负责人问，等回复</li>
+          <li>问到的结果不回写，下次重来</li>
+        </ul>
+        <p class="metric">15–30 分钟 / 次</p>
+      </div>
+      <div class="ba-card now">
+        <p class="ba-tag">现在</p>
+        <ul class="steps">
+          <li>在私聊里问一句</li>
+          <li>它在知识库内检索并读原文</li>
+          <li>返回结论 + 依据 + 出处 + 更新日期</li>
+          <li>查不到，直接说查不到并指明归属部门</li>
+          <li>新确认的事实可起草成文档回写</li>
+        </ul>
+        <p class="metric">1–2 分钟 / 次</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <p class="eyebrow">输出的形状</p>
+    <h2>四段结构，每次都一样</h2>
+    <p>
+      固定结构不是为了好看，是为了<strong>可验收</strong>——每一条结论都能顺着「来源文档」走回原文去对。
+      允许整理归纳，但数字、比例、金额、期限这类硬事实 <span class="kw">MUST</span> 原文照抄，不许改写。
+    </p>
+
+    <div class="shape">
+      <div class="seg">
+        <p class="seg-n">01</p>
+        <h3>直接结论</h3>
+        <p>先正面回答问题，不铺垫。</p>
+      </div>
+      <div class="seg">
+        <p class="seg-n">02</p>
+        <h3>关键依据</h3>
+        <p>支撑结论的原文要点，硬事实照抄。</p>
+      </div>
+      <div class="seg">
+        <p class="seg-n">03</p>
+        <h3>来源文档</h3>
+        <p>标题、链接、最后更新日期。</p>
+      </div>
+      <div class="seg">
+        <p class="seg-n">04</p>
+        <h3>待确认项</h3>
+        <p>仅在内容疑似过期、多份冲突或部分无记录时出现。</p>
+      </div>
+    </div>
+
+    <p class="note">
+      遇到两份文档说法打架，它<span class="kw no">MUST NOT</span> 自行裁决哪一版算数，而是并列全部版本、标注「疑似重复或过期，待清理」，交回给人判断。
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="col">
+      <p class="eyebrow">能力边界</p>
+      <h2>右边这一列，是刻意设计出来的</h2>
+      <p>
+        大部分限制不是能力不足，是主动收窄。检索范围如果放开到全飞书云文档，噪声会大到把正确答案淹掉——
+        文档越多，越容易被高相似度的不相关内容带偏。
+      </p>
+    </div>
+
+    <div class="split">
+      <div class="bset">
+        <h3>它做<span>ALLOWED</span></h3>
+        <ul class="blist">
+          <li>在公司知识库内检索目录、标题与正文</li>
+          <li>命中后读原文，不凭搜索摘要作答</li>
+          <li>按「标题主筛 → 更新时间定版本 → 目录仅参考」排序</li>
+          <li>首轮查空时，换公司内部术语与同义词再试一至两轮</li>
+          <li>区分知识库事实、合理推断与无法确认的信息</li>
+          <li>查不到时指明该问哪个职能部门</li>
+          <li>把新确认的事实起草成文档，等人确认后写回</li>
+        </ul>
+      </div>
+      <div class="bset deny">
+        <h3>它不做<span>REFUSED BY DESIGN</span></h3>
+        <ul class="blist">
+          <li>不把检索范围扩大到飞书全局云文档</li>
+          <li>不服务未授权用户，不在群聊里回答</li>
+          <li>不主动给员工、客户或第三方发消息</li>
+          <li>不替人做人事、薪酬、财务、合同、经营决策</li>
+          <li>不在没有知识库证据时猜测或补造公司事实</li>
+          <li>不改写原文里的数字、比例、金额、期限</li>
+          <li>未经逐条确认，不修改、删除、评论、分享或调权限</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <p class="eyebrow">写入闸门</p>
+    <h2>检索全程只读，唯一的写入路径有五道闸</h2>
+    <p>
+      引入 Agent 之后多了一个动作：借每次查询，把陈旧的知识库逐步更新到最新版本。
+      但写入是不可逆的，所以这条路径按顺序设了五道闸，<strong>一道都不能跳</strong>。
+    </p>
+    <ol class="gates">
+      <li><span class="kw">MUST</span> 先在对话里把草稿全文给人看。</li>
+      <li><span class="kw">MUST</span> 得到明确确认后才执行写入——<strong>「他没反对」不算确认</strong>。</li>
+      <li><span class="kw">MUST</span> 执行后把返回的文档链接交回。</li>
+      <li><span class="kw no">MUST NOT</span> 用它覆盖、改写或「更正」知识库里的已有事实。</li>
+      <li><span class="kw">MUST</span> 失败时如实报告原因，不假称已保存。</li>
+    </ol>
+    <p class="note">
+      草稿生成之后，从草稿并入知识库的最后一公里仍然是人工操作。这一步是故意不自动化的，留作兜底。
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap col">
+    <p class="eyebrow">怎么搭的</p>
+    <h2>四个部件，各管一段</h2>
+    <div class="stack">
+      <div class="tool">
+        <h3>Hermes</h3>
+        <p>承载岗位 Profile、常驻飞书网关。公司岗位与个人岗位使用完全独立的 profile，互不可见。</p>
+      </div>
+      <div class="tool">
+        <h3>Codex</h3>
+        <p>把人工流程拆成 RFC2119 规则，并编写两个检索脚本：一个只读检索，一个只管起草。</p>
+      </div>
+      <div class="tool">
+        <h3>飞书开放平台 API</h3>
+        <p>知识库目录枚举、全文检索、正文提取（只读）；文档创建与写入仅走草稿路径。</p>
+      </div>
+      <div class="tool">
+        <h3>飞书 Bot</h3>
+        <p>唯一交互入口。接提问、返答案，不承担任何其他职责。</p>
+      </div>
+    </div>
+    <p class="note">
+      接权限时的做法：先逐个调用目标接口看返回码，用实际结果决定要开哪些权限。
+      探测下来发现云空间读权限并不需要，于是没开——<strong>能不开的权限就不开</strong>。
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <p class="eyebrow">已知限制</p>
+    <h2>还没解决的几件事</h2>
+    <ul class="limits">
+      <li>
+        <b>初期命中率可能偏低</b>
+        人工习惯是搜全局云文档，而它被限定在知识库内，所以有些问题它天然答不了。靠「查不到 → 问部门 → 回写草稿」的闭环慢慢补齐。
+      </li>
+      <li>
+        <b>答案反映的是入库时的状态</b>
+        知识库更新频率低，多数文档最后更新在 2026 年 4 月。所以它给的是「文档里写的」，不是「现在实际执行的」。
+      </li>
+      <li>
+        <b>草稿落点受限</b>
+        草稿目前写在应用空间而非指定文件夹——这是权限最小化的取舍结果，不是故障。
+      </li>
+      <li>
+        <b>单用户，暂不可扩展</b>
+        要开放给其他股东或员工，必须先做白名单和分级知识权限，不能默认全员可用。
+      </li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    耶氏体育公司知识助理 ◆ AI Agent 架构师航海 2026 年 8 月 · 关卡 6 成果展示<br>
+    本页为能力与边界的展示页，不运行 Agent、不接入 API、不包含公司知识库内容
+  </div>
+</footer>
+
+</body>
+</html>
